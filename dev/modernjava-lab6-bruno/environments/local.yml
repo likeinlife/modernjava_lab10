@@ -1,0 +1,10 @@
+name: local
+variables:
+  - name: taskBaseUrl
+    value: http://localhost:8081
+    description: Справочник задач
+  - name: assignmentBaseUrl
+    value: http://localhost:8082
+    description: Служба назначений
+  - name: projectName
+    value: myProject1

@@ -1,0 +1,21 @@
+info:
+  name: GET assignments
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{assignmentBaseUrl}}/api/v1/assignments"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 и созданное назначение присутствует", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body).to.be.an("array");
+          expect(res.body.some(a => String(a.id) === String(bru.getVar("assignmentId")))).to.be.true;
+        });
+
+settings:
+  encodeUrl: true

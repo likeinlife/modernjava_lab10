@@ -1,0 +1,30 @@
+info:
+  name: DELETE tasks/:id — 404
+  type: http
+  seq: 5
+
+http:
+  method: DELETE
+  url: "{{taskBaseUrl}}/api/v1/tasks/{{oneTimeTaskId}}"
+  params:
+    - name: id
+      value: "{{oneTimeTaskId}}"
+      type: path
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("404 при повторном удалении", function() {
+          expect(res.status).to.equal(404);
+        });
+        test("ProblemDetail с типом application/problem+json", function() {
+          expect(res.getHeader("content-type")).to.include("application/problem+json");
+          expect(res.body.title).to.equal("Ресурс не найден");
+          expect(res.body.type).to.equal("urn:problem:not-found");
+          expect(res.body.uuid).to.match(/^[0-9a-f-]{36}$/);
+          expect(res.body.status).to.equal(404);
+        });
+
+settings:
+  encodeUrl: true

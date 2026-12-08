@@ -1,0 +1,19 @@
+spring:
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 1
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate.highlight_sql: true
+logging:
+  level:
+    org.hibernate.orm.jdbc.bind: trace
+    modernjava.assignment: debug
+management:
+  endpoint:
+    health:
+      show-details: always

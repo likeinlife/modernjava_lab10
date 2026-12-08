@@ -1,0 +1,47 @@
+info:
+  name: POST tasks/recurring — 201
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{taskBaseUrl}}/api/v1/tasks/recurring"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Ежедневный стендап",
+        "description": "Повторяющаяся задача из Bruno",
+        "priority": "LOW",
+        "dueDate": "2026-12-01",
+        "projectId": {{createdProjectId}},
+        "recurrencePeriod": "DAILY",
+        "repeatCount": 90
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setVar("recurringTaskId", res.body.id);
+    - type: tests
+      code: |-
+        test("201 и Location на созданный ресурс", function() {
+          expect(res.status).to.equal(201);
+          expect(res.getHeader("location")).to.equal("/api/v1/tasks/" + res.body.id);
+        });
+        test("вид RECURRING, поля наследника заполнены", function() {
+          expect(res.body.kind).to.equal("RECURRING");
+          expect(res.body.recurrencePeriod).to.equal("DAILY");
+          expect(res.body.repeatCount).to.equal(90);
+          expect(res.body.spentHours).to.be.null;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

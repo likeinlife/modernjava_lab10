@@ -1,0 +1,23 @@
+info:
+  name: DELETE tasks/:id разовая — 204
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{taskBaseUrl}}/api/v1/tasks/{{oneTimeTaskId}}"
+  params:
+    - name: id
+      value: "{{oneTimeTaskId}}"
+      type: path
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("204 без тела", function() {
+          expect(res.status).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true

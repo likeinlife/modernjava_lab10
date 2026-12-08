@@ -1,0 +1,25 @@
+info:
+  name: GET tasks?projectId
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{taskBaseUrl}}/api/v1/tasks?projectId={{createdProjectId}}"
+  params:
+    - name: projectId
+      value: "{{createdProjectId}}"
+      type: query
+      description: Фильтр по связанной сущности, findByProjectId
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 и все задачи одного проекта", function() {
+          expect(res.status).to.equal(200);
+          res.body.forEach(t => expect(String(t.projectId)).to.equal(String(bru.getVar("createdProjectId"))));
+        });
+
+settings:
+  encodeUrl: true

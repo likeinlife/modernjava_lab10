@@ -1,0 +1,33 @@
+info:
+  name: POST tasks/one-time — 400
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{taskBaseUrl}}/api/v1/tasks/one-time"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "priority": "LOW"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("400 на пустом title", function() {
+          expect(res.status).to.equal(400);
+        });
+        test("ProblemDetail перечисляет поле title", function() {
+          expect(res.getHeader("content-type")).to.include("application/problem+json");
+          expect(res.body.title).to.equal("Ошибка валидации");
+          expect(res.body.errors.title).to.equal("Название обязательно");
+        });
+
+settings:
+  encodeUrl: true

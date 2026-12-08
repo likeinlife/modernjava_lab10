@@ -1,0 +1,23 @@
+info:
+  name: DELETE projects/:id — 204
+  type: http
+  seq: 9
+
+http:
+  method: DELETE
+  url: "{{taskBaseUrl}}/api/v1/projects/{{createdProjectId}}"
+  params:
+    - name: id
+      value: "{{createdProjectId}}"
+      type: path
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("204 без тела", function() {
+          expect(res.status).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true

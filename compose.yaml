@@ -1,0 +1,55 @@
+services:
+  task-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: taskdb
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab
+    volumes:
+      - task-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d taskdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  assignment-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: assignmentdb
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab
+    volumes:
+      - assignment-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d assignmentdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  task-service:
+    build:
+      context: .
+      dockerfile: task-service/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: prod,seed
+      SPRING_DATASOURCE_URL: jdbc:postgresql://task-db:5432/taskdb
+    ports: ["8081:8080"]
+    depends_on:
+      task-db:
+        condition: service_healthy
+  assignment-service:
+    build:
+      context: .
+      dockerfile: assignment-service/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://assignment-db:5432/assignmentdb
+      LAB_TASK_SERVICE_BASE_URL: http://task-service:8080
+    ports: ["8082:8080"]
+    depends_on:
+      assignment-db:
+        condition: service_healthy
+      task-service:
+        condition: service_started
+volumes:
+  task-data:
+  assignment-data:

@@ -1,0 +1,21 @@
+[flake8]
+format = wemake
+show-source = true
+statistics = false
+select = WPS,E999
+max-line-length = 100
+extend-exclude = .venv
+# Для небольшого CLI допускаем прямой вывод, описательные f-строки
+# и методы форматирования разных событий одной консоли.
+max-line-complexity = 20
+max-string-usages = 5
+max-local-variables = 9
+max-arguments = 6
+per-file-ignores =
+    console.py: WPS214,WPS421
+    main.py: WPS421
+    # Декларации виджетов и обработчики событий Textual.
+    tui.py: WPS115,WPS201,WPS213,WPS214,WPS338
+    view.py: WPS214
+    # Клавиатурные сценарии с последовательными ожиданиями и тестовыми HTTP-кодами.
+    test_tui.py: WPS213,WPS217,WPS229,WPS430,WPS432,WPS501

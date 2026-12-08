@@ -1,0 +1,7 @@
+{
+  "id": "cfea029a-5dde-497b-9746-56fe1051cb45",
+  "name": "demo10: каталог задач",
+  "priority": 2147483647,
+  "request": {"method": "GET", "urlPathPattern": "/api/v1/tasks/[0-9]+"},
+  "response": {"proxyBaseUrl": "http://task-service:8080"}
+}

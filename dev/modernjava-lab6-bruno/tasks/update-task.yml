@@ -1,0 +1,44 @@
+info:
+  name: PUT tasks/:id — 200
+  type: http
+  seq: 10
+
+http:
+  method: PUT
+  url: "{{taskBaseUrl}}/api/v1/tasks/{{oneTimeTaskId}}"
+  params:
+    - name: id
+      value: "{{oneTimeTaskId}}"
+      type: path
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Написать отчёт по лабе 6",
+        "description": "Обновлено из Bruno",
+        "priority": "CRITICAL",
+        "dueDate": "2026-09-18",
+        "projectId": {{createdProjectId}},
+        "completedAt": "2026-09-17",
+        "spentHours": 5.0
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 и поля перезаписаны", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.title).to.equal("Написать отчёт по лабе 6");
+          expect(res.body.priority).to.equal("CRITICAL");
+          expect(String(res.body.projectId)).to.equal(String(bru.getVar("createdProjectId")));
+        });
+        test("вид задачи при обновлении не меняется", function() {
+          expect(res.body.kind).to.equal("ONE_TIME");
+        });
+
+settings:
+  encodeUrl: true

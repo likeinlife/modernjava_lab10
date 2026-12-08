@@ -1,0 +1,20 @@
+info:
+  name: GET projects
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{taskBaseUrl}}/api/v1/projects"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 и непустой список", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body).to.be.an("array").that.is.not.empty;
+        });
+
+settings:
+  encodeUrl: true

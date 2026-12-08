@@ -1,0 +1,21 @@
+info:
+  name: POST assignment confirm
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{assignmentBaseUrl}}/api/v1/assignments/{{assignmentId}}/confirm"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 и состояние CONFIRMED", function() {
+          expect(res.status).to.equal(200);
+          expect(String(res.body.id)).to.equal(String(bru.getVar("assignmentId")));
+          expect(res.body.status).to.equal("CONFIRMED");
+        });
+
+settings:
+  encodeUrl: true

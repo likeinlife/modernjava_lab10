@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: lab6
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/labdb}
+    username: ${SPRING_DATASOURCE_USERNAME:lab}
+    password: ${SPRING_DATASOURCE_PASSWORD:lab}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.format_sql: true
+    show-sql: false
+  flyway:
+    enabled: false
+logging:
+  pattern:
+    level: "%5p [correlationId=%X{correlationId}]"
+springdoc:
+  default-produces-media-type: application/json
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+server:
+  port: 8080
+lab:
+  notification-channel: log
+  notification-core-pool-size: 2
+  assignment-summary-interval-millis: 60000
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always

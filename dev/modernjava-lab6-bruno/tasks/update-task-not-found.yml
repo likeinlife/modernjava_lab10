@@ -1,0 +1,36 @@
+info:
+  name: PUT tasks/:id — 404
+  type: http
+  seq: 12
+
+http:
+  method: PUT
+  url: "{{taskBaseUrl}}/api/v1/tasks/999999"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Нет такой задачи",
+        "priority": "LOW"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("404 на несуществующей задаче", function() {
+          expect(res.status).to.equal(404);
+        });
+        test("ProblemDetail с типом application/problem+json", function() {
+          expect(res.getHeader("content-type")).to.include("application/problem+json");
+          expect(res.body.title).to.equal("Ресурс не найден");
+          expect(res.body.type).to.equal("urn:problem:not-found");
+          expect(res.body.uuid).to.match(/^[0-9a-f-]{36}$/);
+          expect(res.body.status).to.equal(404);
+        });
+
+settings:
+  encodeUrl: true

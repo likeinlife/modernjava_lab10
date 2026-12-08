@@ -1,0 +1,23 @@
+info:
+  name: DELETE tasks/:id повторяющаяся — 204
+  type: http
+  seq: 8
+
+http:
+  method: DELETE
+  url: "{{taskBaseUrl}}/api/v1/tasks/{{recurringTaskId}}"
+  params:
+    - name: id
+      value: "{{recurringTaskId}}"
+      type: path
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("204 без тела", function() {
+          expect(res.status).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true

@@ -1,0 +1,40 @@
+info:
+  name: POST projects — 201
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{taskBaseUrl}}/api/v1/projects"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{projectName}}",
+        "owner": "Сидоров И."
+      }
+
+runtime:
+  scripts:
+    - type: pre-request
+      code: |-
+        bru.setVar("projectName", "Проект из Bruno " + Date.now());
+    - type: after-response
+      code: |-
+        bru.setVar("createdProjectId", res.body.id);
+        bru.setVar("projectId", res.body.id);
+    - type: tests
+      code: |-
+        test("201 и Location на созданный ресурс", function() {
+          expect(res.status).to.equal(201);
+          expect(res.getHeader("location")).to.equal("/api/v1/projects/" + res.body.id);
+        });
+        test("createdAt проставлен сервером", function() {
+          expect(res.body.createdAt).to.be.a("string");
+        });
+
+settings:
+  encodeUrl: true

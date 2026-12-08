@@ -1,0 +1,36 @@
+info:
+  name: POST assignment — 422 для удалённой задачи
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{assignmentBaseUrl}}/api/v1/assignments"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Idempotency-Key
+      value: "assign-missing-task-{{oneTimeTaskId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "taskId": {{oneTimeTaskId}},
+        "initiator": "Руководитель",
+        "assignee": "Исполнитель",
+        "assignmentDate": "2026-10-01",
+        "plannedEffort": 3.5
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("422 ProblemDetail для несуществующей задачи", function() {
+          expect(res.status).to.equal(422);
+          expect(res.getHeader("content-type")).to.include("application/problem+json");
+          expect(res.body.detail).to.include("не найдена");
+        });
+
+settings:
+  encodeUrl: true

@@ -1,0 +1,37 @@
+info:
+  name: POST tasks/one-time — 404 по проекту
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{taskBaseUrl}}/api/v1/tasks/one-time"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Задача в несуществующий проект",
+        "priority": "LOW",
+        "projectId": 999999
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("404, если связанного проекта нет", function() {
+          expect(res.status).to.equal(404);
+        });
+        test("ProblemDetail с типом application/problem+json", function() {
+          expect(res.getHeader("content-type")).to.include("application/problem+json");
+          expect(res.body.title).to.equal("Ресурс не найден");
+          expect(res.body.type).to.equal("urn:problem:not-found");
+          expect(res.body.uuid).to.match(/^[0-9a-f-]{36}$/);
+          expect(res.body.status).to.equal(404);
+        });
+
+settings:
+  encodeUrl: true

@@ -1,0 +1,23 @@
+info:
+  name: GET assignment — снимок после удаления задачи
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{assignmentBaseUrl}}/api/v1/assignments/{{assignmentId}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("назначение и снимок сохранились после удаления задачи", function() {
+          expect(res.status).to.equal(200);
+          expect(String(res.body.taskId)).to.equal(String(bru.getVar("oneTimeTaskId")));
+          expect(res.body.taskTitle).to.equal("Написать отчёт по лабе 6");
+          expect(res.body.taskPriority).to.equal("CRITICAL");
+          expect(res.body.status).to.equal("CONFIRMED");
+        });
+
+settings:
+  encodeUrl: true

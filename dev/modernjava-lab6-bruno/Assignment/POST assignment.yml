@@ -1,0 +1,41 @@
+info:
+  name: POST assignment — 201 и снимок задачи
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{assignmentBaseUrl}}/api/v1/assignments"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Idempotency-Key
+      value: "assign-task-{{oneTimeTaskId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "taskId": {{oneTimeTaskId}},
+        "initiator": "Руководитель",
+        "assignee": "Исполнитель",
+        "assignmentDate": "2026-10-01",
+        "plannedEffort": 3.5
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setVar("assignmentId", res.body.id);
+    - type: tests
+      code: |-
+        test("201, Location и снимок задачи", function() {
+          expect(res.status).to.equal(201);
+          expect(res.getHeader("location")).to.equal("/api/v1/assignments/" + res.body.id);
+          expect(String(res.body.taskId)).to.equal(String(bru.getVar("oneTimeTaskId")));
+          expect(res.body.taskTitle).to.equal("Написать отчёт по лабе 6");
+          expect(res.body.taskPriority).to.equal("CRITICAL");
+          expect(res.body.status).to.equal("ASSIGNED");
+        });
+
+settings:
+  encodeUrl: true

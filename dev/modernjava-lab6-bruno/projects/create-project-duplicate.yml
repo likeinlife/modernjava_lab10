@@ -1,0 +1,36 @@
+info:
+  name: POST projects — 409
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{taskBaseUrl}}/api/v1/projects"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{projectName}}",
+        "owner": "Кто-то другой"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("409 на дубликате названия", function() {
+          expect(res.status).to.equal(409);
+          expect(res.getHeader("content-type")).to.include("application/problem+json");
+        });
+        test("ProblemDetail описывает конфликт", function() {
+          expect(res.body.title).to.equal("Конфликт");
+          expect(res.body.type).to.equal("urn:problem:conflict");
+          expect(res.body.uuid).to.match(/^[0-9a-f-]{36}$/);
+          expect(res.body.instance).to.equal("/api/v1/projects");
+        });
+
+settings:
+  encodeUrl: true

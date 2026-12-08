@@ -1,0 +1,69 @@
+spring:
+  application:
+    name: lab6
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/labdb}
+    username: ${SPRING_DATASOURCE_USERNAME:lab}
+    password: ${SPRING_DATASOURCE_PASSWORD:lab}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.format_sql: true
+    show-sql: false
+  flyway:
+    enabled: false
+logging:
+  pattern:
+    level: "%5p [correlationId=%X{correlationId}]"
+springdoc:
+  default-produces-media-type: application/json
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+server:
+  port: 8080
+lab:
+  task-service:
+    base-url: ${LAB_TASK_SERVICE_BASE_URL:http://localhost:8081}
+    connect-timeout: 120ms
+    read-timeout: 350ms
+  notification-channel: log
+  notification-core-pool-size: 2
+  assignment-summary-interval-millis: 60000
+resilience4j:
+  retry:
+    instances:
+      catalog:
+        max-attempts: 3
+        retry-exception-predicate: modernjava.assignment.client.RetryableTaskFailure
+        wait-duration: 80ms
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+        enable-randomized-wait: true
+        randomized-wait-factor: 0.25
+  circuitbreaker:
+    instances:
+      catalog:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 6
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 5s
+        permitted-number-of-calls-in-half-open-state: 2
+        automatic-transition-from-open-to-half-open-enabled: true
+        record-exceptions:
+          - modernjava.assignment.client.TaskServiceUnavailableException
+        event-consumer-buffer-size: 100
+        register-health-indicator: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,circuitbreakers,circuitbreakerevents
+  endpoint:
+    health:
+      show-details: always

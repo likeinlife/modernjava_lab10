@@ -1,0 +1,39 @@
+info:
+  name: PUT tasks/:id — 400, поля чужого вида
+  type: http
+  seq: 11
+
+http:
+  method: PUT
+  url: "{{taskBaseUrl}}/api/v1/tasks/{{oneTimeTaskId}}"
+  params:
+    - name: id
+      value: "{{oneTimeTaskId}}"
+      type: path
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Разовая задача с периодом",
+        "priority": "LOW",
+        "recurrencePeriod": "WEEKLY"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("400 на полях повторяющейся задачи", function() {
+          expect(res.status).to.equal(400);
+        });
+        test("ProblemDetail описывает некорректную операцию", function() {
+          expect(res.body.title).to.equal("Некорректная операция");
+          expect(res.body.type).to.equal("urn:problem:invalid-operation");
+          expect(res.body.uuid).to.match(/^[0-9a-f-]{36}$/);
+        });
+
+settings:
+  encodeUrl: true
