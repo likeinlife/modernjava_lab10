@@ -33,7 +33,6 @@ uv run --directory dev/demo10 main.py --step
 | Коды HTTP, снимок задачи, идемпотентность, расчёт таймаутов | [Контракт служб](CONTRACT.md) |
 | Показ Retry и CircuitBreaker, ручная проверка для защиты | [Демонстрация](dev/demo10/README.md) |
 | Запросы к API и проверки ответов | [Коллекция Bruno](dev/modernjava-lab6-bruno), окружение `local` |
-| Условия лабораторных | [Задание № 10](tz/TZ_10.md) · [Все задания № 6–12](tz/) |
 
 `mvn verify` запускает интеграционные тесты с PostgreSQL в Testcontainers и сбоями HTTP в WireMock. Отчёты службы назначений лежат в `assignment-service/target/failsafe-reports/`. Для сборки через mise выполните `mise exec -- mvn verify`.
 
